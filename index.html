@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Conceptual: Integración de Procesos Logísticos - PanMi S.A.S.</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a6c, #2c5282);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #1a3a6c;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #2c5282;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        
+        .map-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .process {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .process:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .process-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3b82f6;
+        }
+        
+        .process-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        
+        .cost-variables {
+            background: #dbeafe;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            color: #1e40af;
+            margin-top: 5px;
+        }
+        
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .step {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .step:hover {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+        }
+        
+        .step-number {
+            font-weight: 700;
+            color: #2563eb;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+        
+        .step-description {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-bottom: 10px;
+        }
+        
+        .step-costs {
+            background: #eff6ff;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #1e40af;
+        }
+        
+        .legend {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+        
+        .legend-title {
+            font-size: 1.5rem;
+            color: #1a3a6c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+        
+        .color-1 { background: #3b82f6; }
+        .color-2 { background: #10b981; }
+        .color-3 { background: #f59e0b; }
+        
+        .legend-text {
+            font-weight: 500;
+            color: #1e3a8a;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .process-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .interactive-element {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .interactive-element::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #3b82f6;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .interactive-element:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .badge-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Mapa Conceptual Integración de Procesos Logísticos</h1>
+            <div class="subtitle">PanMi S.A.S. - Estructura Funcional de Costos Logísticos</div>
+        </header>
+        
+        <div class="map-container">
+            <!-- Proceso 1: Aprovisionamiento y Compras -->
+            <div class="process">
+                <div class="process-header">
+                    <div class="process-title">🛒 Proceso 1: Aprovisionamiento y Compras</div>
+                    <span class="badge badge-blue">Variables críticas de costo</span>
+                </div>
+                <div class="cost-variables">
+                    <strong>Variables de costo asociadas:</strong> Costo de materiales, Costos de transporte, Costos de almacenamiento, Costos administrativos, Costos de oportunidad
+                </div>
+                
+                <div class="steps-container">
+                    <div class="step interactive-element">
+                        <div class="step-number">1.</div>
+                        <div class="step-title">Planificación de Requerimientos</div>
+                        <div class="step-description">Determinación de necesidades de insumos basada en pronósticos de demanda y niveles de inventario. Incluye cálculo de puntos de reorden y cantidades económicas de pedido.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de planificación, costos de pronóstico, costos de oportunidad por falta de insumos</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">2.</div>
+                        <div class="step-title">Selección de Proveedores</div>
+                        <div class="step-description">Evaluación y selección de proveedores considerando calidad, precios, plazos de entrega y condiciones de pago. Implementación de política de diversificación de proveedores para mitigar riesgos.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de evaluación, costos de certificación de proveedores, costos de gestión de relaciones</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">3.</div>
+                        <div class="step-title">Negociación y Contratación</div>
+                        <div class="step-description">Establecimiento de términos comerciales, precios, condiciones de pago y especificaciones técnicas. Formalización de acuerdos mediante contratos y órdenes de compra.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de negociación, costos administrativos de contratación, costos financieros por condiciones de pago</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">4.</div>
+                        <div class="step-title">Recepción y Control de Calidad</div>
+                        <div class="step-description">Verificación de insumos recibidos contra especificaciones acordadas, realización de pruebas de calidad y registro de resultados.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de inspección, costos de laboratorio, costos de rechazo y devolución de materiales no conformes</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">5.</div>
+                        <div class="step-title">Almacenamiento y Gestión de Inventarios</div>
+                        <div class="step-description">Organización y control de inventarios en almacén, implementación de sistema de rotación (FIFO), monitoreo de condiciones de almacenamiento y conteos cíclicos.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de espacio de almacenamiento, costos de manejo de materiales, costos de mermas por caducidad, costos de seguros</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            
+            <!-- Proceso 2: Producción y Control de Calidad -->
+            <div class="process">
+                <div class="process-header">
+                    <div class="process-title">🏭 Proceso 2: Producción y Control de Calidad</div>
+                    <span class="badge badge-green">Optimización de recursos</span>
+                </div>
+                <div class="cost-variables">
+                    <strong>Variables de costo asociadas:</strong> Costos de mano de obra, Costos de energía, Costos de equipos, Costos de desperdicios, Costos de control de calidad
+                </div>
+                
+                <div class="steps-container">
+                    <div class="step interactive-element">
+                        <div class="step-number">1.</div>
+                        <div class="step-title">Programación de Producción</div>
+                        <div class="step-description">Planificación de lotes de producción basada en demanda prevista, disponibilidad de insumos y capacidad de planta. Asignación de recursos y definición de secuencias de elaboración.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de planificación, costos de preparación de líneas, costos de tiempo muerto</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">2.</div>
+                        <div class="step-title">Preparación de Materiales y Equipos</div>
+                        <div class="step-description">Dosificación precisa de ingredientes según fórmulas establecidas, preparación y limpieza de equipos de producción.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de mano de obra de preparación, costos de limpieza y sanitización, costos de mermas por precisión en dosificación</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">3.</div>
+                        <div class="step-title">Elaboración de Mezclas y Amasado</div>
+                        <div class="step-description">Ejecución de procesos de mezcla y amasado según estándares de calidad, control de tiempos y temperaturas durante el proceso.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de energía, costos de mano de obra, costos de mantenimiento de equipos, costos de desperdicios por errores en el proceso</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">4.</div>
+                        <div class="step-title">Horneado y Enfriamiento</div>
+                        <div class="step-description">Control de parámetros de horneado (temperatura, tiempo, humedad) y proceso de enfriamiento controlado para garantizar calidad del producto.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de energía, costos de depreciación de hornos, costos de tiempo de ciclo, costos de mermas por horneado inadecuado</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">5.</div>
+                        <div class="step-title">Control de Calidad y Envasado</div>
+                        <div class="step-description">Monitoreo final de parámetros de calidad (peso, color, textura), envasado según especificaciones y preparación para distribución.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de inspección final, costos de empaques y etiquetas, costos de retrabajo de productos no conformes, costos de certificaciones de calidad</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            
+            <!-- Proceso 3: Distribución y Entrega -->
+            <div class="process">
+                <div class="process-header">
+                    <div class="process-title">🚚 Proceso 3: Distribución y Entrega</div>
+                    <span class="badge badge-blue">Eficiencia operativa</span>
+                </div>
+                <div class="cost-variables">
+                    <strong>Variables de costo asociadas:</strong> Costos de transporte, Costos de combustible, Costos de mantenimiento de flota, Costos de personal de reparto, Costos de devoluciones y mermas
+                </div>
+                
+                <div class="steps-container">
+                    <div class="step interactive-element">
+                        <div class="step-number">1.</div>
+                        <div class="step-title">Planificación de Rutas y Cargas</div>
+                        <div class="step-description">Diseño de rutas óptimas considerando ubicación de clientes, volumen de pedidos y capacidades de los vehículos. Consolidación de pedidos para maximizar eficiencia.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de planificación de rutas, costos de software de optimización, costos de tiempo de planificación</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">2.</div>
+                        <div class="step-title">Carga y Preparación de Vehículos</div>
+                        <div class="step-description">Organización de productos en vehículos según secuencia de entrega, verificación de condiciones de carga y equipos de refrigeración.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de mano de obra de carga, costos de equipos de manejo de materiales, costos de energía para refrigeración, costos de tiempo de carga</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">3.</div>
+                        <div class="step-title">Ejecución de Rutas de Distribución</div>
+                        <div class="step-description">Realización del recorrido según planificación, monitoreo de tiempos de entrega y condiciones de los productos durante el transporte.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de combustible, costos de peajes y parqueo, costos de depreciación de vehículos, costos de mantenimiento preventivo y correctivo</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">4.</div>
+                        <div class="step-title">Entrega a Clientes y Registro</div>
+                        <div class="step-description">Entrega física de productos, verificación de cantidades y calidad, registro de recibos y gestión de pagos.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de personal de reparto, costos de tiempo de entrega, costos administrativos de facturación, costos de incidentes por no conformidades</div>
+                    </div>
+                    
+                    <div class="step interactive-element">
+                        <div class="step-number">5.</div>
+                        <div class="step-title">Gestión de Devoluciones y Mermas</div>
+                        <div class="step-description">Recolección y procesamiento de productos no vendidos o dañados, análisis de causas y establecimiento de acciones correctivas para reducir mermas.</div>
+                        <div class="step-costs"><strong>Variables de costo:</strong> costos de logística inversa, costos de desecho, costos de análisis de causas, costos de oportunidad por productos no vendidos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-title">📈 Leyenda: Componentes Clave de Costos Logísticos</div>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <span class="legend-color color-1"></span>
+                    <span class="legend-text">Costos Directos: Asociados directamente a la operación (materiales, mano de obra, energía)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color color-2"></span>
+                    <span class="legend-text">Costos Indirectos: Asociados a la infraestructura y soporte (almacenamiento, administración, mantenimiento)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color color-3"></span>
+                    <span class="legend-text">Costos de Calidad: Asociados a garantizar estándares (control de calidad, certificaciones, retrabajos)</span>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2025 PanMi S.A.S. - Mapa Conceptual de Integración de Procesos Logísticos | Elaborado como evidencia para GA4-210303025-AA1-EV01</p>
+            <p>Este mapa conceptual representa la estructura funcional de costos para la optimización de la cadena de suministro de PanMi S.A.S.</p>
+        </footer>
+    </div>
+</body>
+</html>
